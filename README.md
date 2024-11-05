@@ -50,4 +50,8 @@ If you want to immediately test if the installation works, do
 ```
 $ /usr/bin/python2 /path/to/arxiv-filter/run.py
 ```
-(Note: arxiv filter searches over submissions from the past week and---after filtering---only emails you submissions that it has not sent you before. If you want to start from scratch, delete the file previous_arxivs.txt)
+(Note: arxiv filter searches over submissions from the past week and---after filtering---only emails you submissions that it has not sent you before. If you want to start from scratch, delete the file previous_arxivs.txt)  
+
+
+NEW: copy both systemd files from the systemd folder to ~/.config/systemd/user/
+do daemon-reload and start/enable the service (all in --user space)
