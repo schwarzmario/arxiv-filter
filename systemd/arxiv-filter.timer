@@ -1,0 +1,9 @@
+[Unit]
+Description=Timer for regular mailer of new arxiv listings matching search patterns
+
+[Timer]
+OnCalendar=*-*-* 6:00:00
+Persistent=True
+
+[Install]
+WantedBy=timers.target
