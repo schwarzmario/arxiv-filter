@@ -114,7 +114,7 @@ class ArxivFilter(object):
         # filter if previously sent
         prev_arxivs = self._get_previously_sent_arxivs()
         resultslist = [r for r in resultslist if r.entry_id not in prev_arxivs]
-        self._save_previously_sent_arxivs(resultslist)
+        #self._save_previously_sent_arxivs(resultslist) # postpone to after send mail in case mail fails to go out
 
         #for r in resultslist:
         #    if(not share_categories(r.categories, self._categories)):
@@ -125,26 +125,46 @@ class ArxivFilter(object):
 
         return resultslist
 
-    def _send_email(self, txt):
-        request = requests.post(
-                "https://api.mailgun.net/v3/{0}/messages".format(self._mailgun_sandbox_name),
-                auth=("api", self._mailgun_api_key),
-                data={"from": "ArXiv Filter <mailgun@{0}>".format(self._mailgun_sandbox_name),
-                      "to": [self._mailgun_email_recipient],
-                      "subject": "ArxivFilter {0}".format(datetime.now(timezone('GMT')).ctime()),
-                      "text": txt})
+    def _send_email(self, txt) -> bool:
+        try:
+            request = requests.post(
+                    "https://api.mailgun.net/v3/{0}/messages".format(self._mailgun_sandbox_name),
+                    auth=("api", self._mailgun_api_key),
+                    data={"from": "ArXiv Filter <mailgun@{0}>".format(self._mailgun_sandbox_name),
+                        "to": [self._mailgun_email_recipient],
+                        "subject": "ArxivFilter {0}".format(datetime.now(timezone('GMT')).ctime()),
+                        "text": txt},
+                        timeout=60,
+                        
+                        )
+        except requests.exceptions.Timeout:
+            print('Timeout connecting to mailer')
+            return False
 
         print('Status: {0}'.format(request.status_code))
         print('Body:   {0}'.format(request.text))
+        return True
+    
+    def _safe_send_email(self, txt) -> bool:
+        for _ in range(5):
+            flag = self._send_email(txt)
+            if flag:
+                return True
+        return False
 
     def _to_stdout(self, txt):
         print(txt)
     
-    def _output(self, text):
+    def _output(self, text) -> bool:
         if dry_run:
             self._to_stdout(text)
         else:
-            self._send_email(text)
+            flag = self._safe_send_email(text)
+            if flag:
+                return True
+            else:
+                print("Cannot send mail; give up")
+        return False
 
     def run(self):
         results = self._get_results_from_last_day()
@@ -154,7 +174,9 @@ class ArxivFilter(object):
             results_str += r.entry_id + '\n\n'
             results_str += r.title + '\n\n'
             results_str += r.summary + '\n\n'
-        self._output(results_str)
+        flag = self._output(results_str)
+        if flag:
+            self._save_previously_sent_arxivs(results)
 
 FILE_DIR = os.path.join(xdg.BaseDirectory.xdg_config_home, 'arxiv-filter')
 
