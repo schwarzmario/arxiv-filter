@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arxiv-filter"
+version = "0.1.0"
+description = "Filter arXiv papers by category and keywords"
+requires-python = ">=3.8"
+dependencies = [
+    "requests>=2.25.0",
+    "arxiv>=1.4.0",
+    "pytz>=2021.1",
+    "pyxdg>=0.27",
+]
+
+[project.scripts]
+arxiv-filter = "run:main"
