@@ -2,5 +2,5 @@
 Description=Regular mailer of new arxiv listings matching search patterns
 
 [Service]
-ExecStart=/home/schwarz/software/arxiv-filter/py-venv/bin/python /home/schwarz/software/arxiv-filter/run.py
+ExecStart=/home/schwarz/software/arxiv-filter/.venv/bin/python /home/schwarz/software/arxiv-filter/run.py
 
